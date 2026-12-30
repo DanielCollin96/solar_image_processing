@@ -175,7 +175,9 @@ def find_missing_preprocessed_dates(
     if end_date is not None:
         month_end = min(month_end, end_date)
     if latest_raw is not None:
-        month_end = min(month_end, latest_raw)
+        # JSOC names each frame one second before its hour (22:59:59 is the
+        # 23:00 frame). Round to the nearest hour so that hour stays in the list.
+        month_end = min(month_end, pd.Timestamp(latest_raw).round('h').to_pydatetime())
     target_dates = pd.date_range(month_start, month_end, freq='1h')
 
     if overwrite_existing:
